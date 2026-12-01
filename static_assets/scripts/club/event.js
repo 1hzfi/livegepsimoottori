@@ -825,6 +825,14 @@ function RCEvent(infoURL, clockURL, locale) {
 		rasterMapLayer = layer;
 	}
 
+	function setPermanentSidebarActiveButton(buttonId) {
+		for (const button of document.querySelectorAll("#permanent-sidebar .btn")) {
+			const isActive = button.id === buttonId;
+			button.classList.toggle("active", isActive);
+			button.parentElement.classList.toggle("has-active-button", isActive);
+		}
+	}
+
 	function hideSidebar() {
 		u("#map")
 			.addClass("col-12")
@@ -842,7 +850,7 @@ function RCEvent(infoURL, clockURL, locale) {
 			.removeClass("col-xxl-2");
 		u("#permanent-sidebar").addClass("no-sidebar");
 		sidebarShown = false;
-		u("#permanent-sidebar .btn").removeClass("active");
+		setPermanentSidebarActiveButton(null);
 		try {
 			map.invalidateSize();
 		} catch {}
@@ -1572,7 +1580,7 @@ function RCEvent(infoURL, clockURL, locale) {
 				}
 			} else {
 				zoomOnRunners = init;
-				u("#toggleMapSwitch").closest("div:has(.form-check)").hide();
+				u("#toggleMapSwitch").closest(".map-opacity-widget").hide();
 				mapOpacity = 1;
 			}
 		}
@@ -1793,15 +1801,13 @@ function RCEvent(infoURL, clockURL, locale) {
 			if (!u("#map").hasClass("no-sidebar") && width <= 576) {
 				u("#map").addClass("no-sidebar");
 				u("#permanent-sidebar").addClass("no-sidebar");
-				u("#permanent-sidebar .btn").removeClass("active");
+				setPermanentSidebarActiveButton(null);
 			} else if (u("#map").hasClass("no-sidebar") && width > 576) {
 				u("#map").removeClass("no-sidebar");
 				u("#permanent-sidebar").removeClass("no-sidebar");
-				if (optionDisplayed) {
-					u("#options_show_button").addClass("active");
-				} else {
-					u("#runners_show_button").addClass("active");
-				}
+				setPermanentSidebarActiveButton(
+					optionDisplayed ? "options_show_button" : "runners_show_button",
+				);
 			}
 		}
 	}
@@ -2251,8 +2257,7 @@ function RCEvent(infoURL, clockURL, locale) {
 			// we add the side bar
 			showSidebar();
 			displayCompetitorList(true);
-			u("#permanent-sidebar .btn").removeClass("active");
-			u("#runners_show_button").addClass("active");
+			setPermanentSidebarActiveButton("runners_show_button");
 		}
 	}
 
@@ -2709,8 +2714,7 @@ function RCEvent(infoURL, clockURL, locale) {
 		if (!sidebarShown || (u("#sidebar").hasClass("d-none") && width <= 576)) {
 			showSidebar();
 		}
-		u("#permanent-sidebar .btn").removeClass("active");
-		u("#options_show_button").addClass("active");
+		setPermanentSidebarActiveButton("options_show_button");
 		optionDisplayed = true;
 		searchText = null;
 		const optionsSidebar = u("<div/>");
@@ -2871,7 +2875,10 @@ function RCEvent(infoURL, clockURL, locale) {
 			optionsSidebar.append(bgMapWidget);
 		}
 		if (rasterMapLayer) {
-			const toggleMapWidget = u("<div/>").addClass("mb-2");
+			const toggleMapWidget = u("<div/>").addClass(
+				"mb-2",
+				"map-opacity-widget",
+			);
 
 			const widgetTitle = u("<h4/>")
 				.text(banana.i18n("map"))
@@ -2974,7 +2981,7 @@ function RCEvent(infoURL, clockURL, locale) {
 			tailLenFormDiv.append(hourDiv).append(minuteDiv).append(secondDiv);
 
 			tailLenFormDiv.find(".tailLengthControl").on("input", (e) => {
-				const commonDiv = u(e.target).closest("div:has(h4)");
+				const commonDiv = u(tailLenWidget);
 				const hourInput = commonDiv.find('input[name="hours"]');
 				const minInput = commonDiv.find('input[name="minutes"]');
 				const secInput = commonDiv.find('input[name="seconds"]');

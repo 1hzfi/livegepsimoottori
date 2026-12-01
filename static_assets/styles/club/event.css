@@ -70,7 +70,7 @@ body {
 	border-left: 1px solid rgba(0, 0, 0, 0);
 }
 
-#permanent-sidebar div:has(> .btn.active) {
+#permanent-sidebar .has-active-button {
 	background-color: var(--bs-secondary-bg-subtle) !important;
 	margin-left: -2px !important;
 	margin-right: -2px !important;
