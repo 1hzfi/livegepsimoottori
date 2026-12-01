@@ -3463,7 +3463,9 @@ function RCEvent(infoURL, clockURL, locale) {
 					}
 				}
 			} else {
-				competitor.odometer.textContent = "NO DATA";
+				if (checkVisible(competitor.odometer)) {
+					competitor.odometer.textContent = "NO DATA";
+				}
 			}
 		}
 		// Create cluster
