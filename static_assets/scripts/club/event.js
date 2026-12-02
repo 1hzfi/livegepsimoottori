@@ -9,17 +9,14 @@ function RCEvent(infoURL, clockURL, locale) {
 	let coordsUsed = "wgs84";
 	let locateControl;
 	let eventStateControl;
-	// let coordsControl;
 	let panControl;
 	let zoomControl;
 	let rotateControl;
-	let noDataModal;
 	const sortOrders = [
 		{ id: "start", icon: "arrow-down-9-1" },
 		{ id: "name", icon: "arrow-down-a-z" },
 	];
 	let currentSortOrder = 0;
-	// let scaleControl;
 	let runnerIconScale = 1;
 	let isLive = false;
 	let isPreview = false;
@@ -1251,7 +1248,7 @@ function RCEvent(infoURL, clockURL, locale) {
 				console.log(e);
 				u("#loading-event-modal").remove();
 				swal({
-					text: "Something went wrong: " + e,
+					text: `Something·went·wrong:·${e}`,
 					title: "error",
 					type: "error",
 				});
@@ -1365,7 +1362,7 @@ function RCEvent(infoURL, clockURL, locale) {
 					((customOffset
 						? competitor.custom_offset
 						: +new Date(competitor.start_time)) || getCompetitionStartDate());
-				res = res > dur ? res : dur;
+				res = Math.max(res, dur);
 			}
 		}
 		return res;
@@ -2139,7 +2136,7 @@ function RCEvent(infoURL, clockURL, locale) {
 							u(
 								`<button class="btn text-muted" type="button"><i class="fa-solid fa-${sortOrders[currentSortOrder].icon}"></i></button>`,
 							)
-								.on("click", (e) => {
+								.on("click", (_e) => {
 									currentSortOrder = (currentSortOrder + 1) % sortOrders.length;
 									displayCompetitorList();
 								})
@@ -2384,7 +2381,7 @@ function RCEvent(infoURL, clockURL, locale) {
 		targetURL += fetchDataUrlSuffix;
 		const headers = {};
 		if (window.local.token) {
-			headers["authorization"] = `Bearer ${window.local.token}`;
+			headers.authorization = `Bearer ${window.local.token}`;
 		}
 		fetch(targetURL, {
 			method: "GET",
@@ -2980,7 +2977,7 @@ function RCEvent(infoURL, clockURL, locale) {
 
 			tailLenFormDiv.append(hourDiv).append(minuteDiv).append(secondDiv);
 
-			tailLenFormDiv.find(".tailLengthControl").on("input", (e) => {
+			tailLenFormDiv.find(".tailLengthControl").on("input", (_e) => {
 				const commonDiv = u(tailLenWidget);
 				const hourInput = commonDiv.find('input[name="hours"]');
 				const minInput = commonDiv.find('input[name="minutes"]');
