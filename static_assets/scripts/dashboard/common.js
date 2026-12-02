@@ -81,3 +81,33 @@ const makeTextAreasAutoGrow = () => {
 		}
 	});
 })();
+
+document.addEventListener("readystatechange", (event) => {
+	if (document.readyState === "complete") {
+		const prev_focused = sessionStorage.getItem("focused_element");
+		if (prev_focused) {
+			document.getElementById(`${prev_focused}`).focus();
+		} else {
+			const auto_focus = document.getElementsByClassName(".auto_focus");
+			if (auto_focus.length) {
+				auto_focus[0].focus();
+			}
+		}
+
+		window.addEventListener("beforeunload", (e) => {
+			sessionStorage.setItem("scroll_pos", window.scrollY);
+			sessionStorage.setItem("scroll_url", window.location.href);
+			sessionStorage.setItem("focused_element", document.activeElement.id);
+		});
+	}
+});
+
+document.addEventListener("DOMContentLoaded", (event) => {
+	const scroll_pos = sessionStorage.getItem("scroll_pos");
+	if (scroll_pos) {
+		if (sessionStorage.getItem("scroll_url") === window.location.href) {
+			window.scrollTo({ left: 0, top: scroll_pos, behavior: "instant" });
+		}
+		sessionStorage.removeItem("scroll_pos");
+	}
+});
