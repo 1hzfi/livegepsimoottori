@@ -90,7 +90,7 @@ document.addEventListener("readystatechange", (event) => {
 		} else {
 			const auto_focus = document.getElementsByClassName(".auto_focus");
 			if (auto_focus.length) {
-				auto_focus[0].focus();
+				auto_focus?.[0].focus();
 			}
 		}
 
