@@ -278,7 +278,7 @@ function RCEvent(infoURL, clockURL, locale) {
 		if (!competitor.color) {
 			competitor.color = getColor(i);
 		}
-		if (!Object.hasOwn(competitor, "isColorDark")) {
+		if (!Object.prototype.hasOwnProperty.call(competitor, "isColorDark")) {
 			competitor.isColorDark = getContrastYIQ(competitor.color);
 		}
 		const div = u("<div/>");
@@ -586,7 +586,12 @@ function RCEvent(infoURL, clockURL, locale) {
 				secondLine.append(competitorFullRouteBtn);
 			}
 
-			if (Object.hasOwn(competitorBatteyLevels, competitor.id)) {
+			if (
+				Object.prototype.hasOwnProperty.call(
+					competitorBatteyLevels,
+					competitor.id,
+				)
+			) {
 				const batteryLevelDiv = u("<div/>").addClass(
 					"float-end",
 					"d-inline-block",
