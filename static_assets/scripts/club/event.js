@@ -278,6 +278,7 @@ function RCEvent(infoURL, clockURL, locale) {
 		if (!competitor.color) {
 			competitor.color = getColor(i);
 		}
+		// biome-ignore lint/suspicious/noPrototypeBuiltins: keep custom/prototype call
 		if (!Object.prototype.hasOwnProperty.call(competitor, "isColorDark")) {
 			competitor.isColorDark = getContrastYIQ(competitor.color);
 		}
@@ -587,6 +588,7 @@ function RCEvent(infoURL, clockURL, locale) {
 			}
 
 			if (
+				// biome-ignore lint/suspicious/noPrototypeBuiltins: keep custom/prototype call
 				Object.prototype.hasOwnProperty.call(
 					competitorBatteyLevels,
 					competitor.id,
