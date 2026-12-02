@@ -86,7 +86,7 @@ document.addEventListener("readystatechange", (event) => {
 	if (document.readyState === "complete") {
 		const prev_focused = sessionStorage.getItem("focused_element");
 		if (prev_focused) {
-			document.getElementById(`${prev_focused}`).focus();
+			document.getElementById(`${prev_focused}`)?.focus();
 		} else {
 			const auto_focus = document.getElementsByClassName(".auto_focus");
 			if (auto_focus.length) {
