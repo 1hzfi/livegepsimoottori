@@ -1,7 +1,7 @@
 import arrow
 from allauth.account.forms import LoginForm
 from allauth.account.models import EmailAddress
-from allauth.account.views import LoginView, SignupView
+from allauth.account.views import LoginView, PasswordResetView, SignupView
 from curl_cffi import requests
 from django.conf import settings
 from django.contrib import auth, messages
@@ -178,6 +178,19 @@ class CustomLoginForm(LoginForm):
 
 
 class CustomSignupView(SignupView):
+    def form_valid(self, form):
+        if hasattr(settings, "CF_SITE_KEY"):
+            token = self.request.POST.get("cf-turnstile-response")
+            remoteip = self.request.META["REMOTE_ADDR"]
+            validation = validate_cf_turnstile(token, remoteip)
+
+            if not validation["success"]:
+                return HttpResponseBadRequest()
+
+        return super().form_valid(form)
+
+
+class CustomPasswordResetView(PasswordResetView):
     def form_valid(self, form):
         if hasattr(settings, "CF_SITE_KEY"):
             token = self.request.POST.get("cf-turnstile-response")

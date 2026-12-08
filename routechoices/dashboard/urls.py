@@ -95,6 +95,10 @@ urlpatterns = [
                     "password/change/",
                     RedirectView.as_view(url="/account/change-password"),
                 ),
+                path(
+                    "password/reset/",
+                    site_views.CustomPasswordResetView.as_view(),
+                ),
                 path("", include("allauth.urls")),
             ],
         ),
