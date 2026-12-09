@@ -10,6 +10,14 @@
         <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {% block opensearch %}
+        <link
+            rel="search"
+            type="application/opensearchdescription+xml"
+            title="{% if club %}{{ club.name }} event search{% else %}Routechoices.com event search{% endif %}"
+            href="/opensearch.xml"
+        />
+        {% endblock opensearch %}
         {% block favicon %}
             <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}{{ engine_version_static_cache_buster }}" />
             <link rel="icon" sizes="32x32" href="{% static 'favicon.ico' %}{{ engine_version_static_cache_buster }}" />

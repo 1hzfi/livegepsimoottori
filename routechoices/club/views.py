@@ -684,3 +684,29 @@ def event_gpsseuranta_data_view(request, slug, extension="lst"):
         content_type=content_type,
         headers=headers,
     )
+
+
+def opensearch_xml(request):
+    club_slug = request.club_slug
+    club = get_object_or_404(
+        Club.objects.only(
+            "slug", "domain", "modification_date", "aid", "banner", "logo"
+        ),
+        slug__iexact=club_slug,
+    )
+    public_events_view = reverse(
+        "club_view",
+        host="clubs",
+        host_kwargs={"club_slug": club_slug},
+        scheme="https",
+    )
+    return HttpResponse(
+        f"""<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">
+  <ShortName>{club.name}</ShortName>
+  <Description>Search events of {club.name} on Routechoices.com</Description>
+  <Url method="GET" type="text/html" template="{public_events_view}?q={{searchTerms}}"/>
+  <moz:SearchForm>{public_events_view}</moz:SearchForm>
+</OpenSearchDescription>""",
+        content_type="application/opensearchdescription+xml; charset=utf-8",
+    )

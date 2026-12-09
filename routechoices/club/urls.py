@@ -14,6 +14,7 @@ urlpatterns = [
     path("gps/time.php", views.gpsseuranta_time, name="gpsseuranta_time"),
     path("manifest.json", views.manifest, name="manifest"),
     path("robots.txt", views.robots_txt, name="robots.txt"),
+    path("opensearch.xml", views.opensearch_xml, name="opensearch_xml"),
     path("sitemap.xml", views.sitemap, {"sitemaps": sitemaps}, name="club_sitemap.xml"),
     re_path(r"^feed(\.rss)?$", views.club_live_event_feed, name="club_feed"),
     path(

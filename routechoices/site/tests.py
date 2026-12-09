@@ -1,4 +1,5 @@
 import datetime as dt
+from xml.etree import ElementTree
 
 import arrow
 from allauth.account.models import EmailAddress
@@ -55,6 +56,7 @@ class SiteViewsTestCase(EssentialApiBase):
         url = self.reverse_and_check("site:public_events_view", "/events", host="www")
         response = client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
         response = client.get(f"{url}?q=Kiila+Cup+2")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertNotContains(response, "Kiila Cup 1")
@@ -73,6 +75,21 @@ class SiteViewsTestCase(EssentialApiBase):
         url = self.reverse_and_check("site:public_events_feed", "/feed", host="www")
         response = client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_opensearch_descriptor(self):
+        client = APIClient(HTTP_HOST="www.rtchs.localhost")
+        response = client.get("/opensearch.xml")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        opensearch_namespace = "http://a9.com/-/spec/opensearch/1.1/"
+        firefox_namespace = "http://www.mozilla.org/2006/browser/search/"
+        descriptor = ElementTree.fromstring(response.content)
+        self.assertEqual(
+            descriptor.tag,
+            f"{{{opensearch_namespace}}}OpenSearchDescription",
+        )
+        self.assertIsNotNone(descriptor.find(f"{{{opensearch_namespace}}}Url"))
+        self.assertIsNotNone(descriptor.find(f"{{{firefox_namespace}}}SearchForm"))
 
     def test_semi_static_pages_loads(self):
         client = APIClient(HTTP_HOST="www.rtchs.localhost")

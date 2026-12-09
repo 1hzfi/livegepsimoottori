@@ -88,6 +88,7 @@ urlpatterns = [
                         name="site_favicon",
                     ),
                     path("robots.txt", views.robots_txt, name="robots.txt"),
+                    path("opensearch.xml", views.opensearch_xml, name="opensearch.xml"),
                     path(
                         "llms.txt",
                         TemplateView.as_view(

@@ -172,6 +172,20 @@ def robots_txt(request):
     )
 
 
+def opensearch_xml(request):
+    public_events_view = reverse("site:public_events_view", host="www", scheme="https")
+    return HttpResponse(
+        f"""<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">
+  <ShortName>Routechoices</ShortName>
+  <Description>Search events on Routechoices.com</Description>
+  <Url method="GET" type="text/html" template="{public_events_view}?q={{searchTerms}}"/>
+  <moz:SearchForm>{public_events_view}</moz:SearchForm>
+</OpenSearchDescription>""",
+        content_type="application/opensearchdescription+xml; charset=utf-8",
+    )
+
+
 class CustomLoginForm(LoginForm):
     def get_user(self):
         return self.user
