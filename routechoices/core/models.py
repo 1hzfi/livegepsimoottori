@@ -3334,9 +3334,9 @@ class Competitor(models.Model, SomewhereOnEarth):
 
     @property
     def distance(self):
+        distance = 0
         if locations := self.locations:
-            return 0
-            distance = 0
+            return distance
             prev_pt = locations[0]
             rad = math.pi / 180
             for pt in locations[1:]:
@@ -3352,7 +3352,7 @@ class Competitor(models.Model, SomewhereOnEarth):
                     math.sqrt(alpha), math.sqrt(1 - alpha)
                 )
                 prev_pt = pt
-        return 0
+        return distance
 
     @property
     def locations_hash(self):
