@@ -3352,7 +3352,7 @@ class Competitor(models.Model, SomewhereOnEarth):
                     math.sqrt(alpha), math.sqrt(1 - alpha)
                 )
                 prev_pt = pt
-        return distance
+        return 0
 
     @property
     def locations_hash(self):
