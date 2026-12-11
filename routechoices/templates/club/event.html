@@ -1,5 +1,6 @@
 {% extends "club/base.html" %}
 {% load compress django_bootstrap5 hosts static %}
+
 {% block head_title %}{{ event.name }} | Powered by Routechoices | GPS Tracking{% endblock %}
 
 {% block head_description %}GPS Tracking of {{ event.name }} by {{ event.club.name }}{% endblock %}

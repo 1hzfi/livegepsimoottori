@@ -1,6 +1,6 @@
 {% load compress django_bootstrap5 hosts static %}
 <!DOCTYPE html>
-<html lang="en-US" data-bs-theme="{{ theme }}">
+<html lang="{% block html_lang %}en{% endblock %}" data-bs-theme="{{ theme }}">
     <head>
         <link rel="preconnect" href="https://cdn.rtch.es"/>
         <link rel="preconnect" href="{% host_url 'api_doc' host 'api' %}" crossorigin="use-credentials"/>
