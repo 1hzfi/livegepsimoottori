@@ -271,7 +271,6 @@ renderGPSUploader = (el, onValidCB, onErrorCB) => {
 
 				fr.onload = (e) => {
 					const [route, error] = onload(e);
-					console.log("route", route, "error", error);
 					const jsonBlob = new Blob([JSON.stringify(route)], {
 						type: "text/plain;charset=us-ascii",
 					});
