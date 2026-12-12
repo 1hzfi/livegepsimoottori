@@ -28,11 +28,11 @@ function onGPXLoaded(e) {
 const onTCXLoaded = (e) => {
 	const xml = e.target.result;
 	try {
-		let route;
+		let result = null;
 		parseTCXString(xml, (wo) => {
-			route = onTCXParsed(wo);
+			result = onTCXParsed(wo);
 		});
-		return [route, null];
+		return result;
 	} catch (e) {
 		return [{}, "Invalid TCX file"];
 	}
