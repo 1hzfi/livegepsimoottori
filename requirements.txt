@@ -19,7 +19,7 @@ cryptography==50.0.2
 curl-cffi==0.17.0
 defusedxml==0.7.1
 diskcache==5.6.3
-django==5.2.19
+django==5.2.20
 django-admincommand @ git+https://github.com/rphlo/django-admincommand.git@09f8b0ad150754be88d20c0e7c6a1473b8006872
 django-allauth==65.22.1
 django-appconf==1.2.0
