@@ -1173,7 +1173,7 @@ def competitor_route_upload(request, competitor_id):
     if not event.allow_route_upload and not is_event_admin:
         raise PermissionDenied()
 
-    if not is_event_admin_or_user and competitor.locations:
+    if not is_event_admin_or_user and competitor.locations_iter:
         raise ValidationError("Competitor already assigned a route")
 
     if event.start_date > now():
@@ -2334,7 +2334,7 @@ def two_d_rerun_race_data(request):
     for competitor, from_date, end_date in event.iterate_competitors(tag):
         if competitor.device_id:
             locations, nb_pts = competitor.device.get_locations_between_dates(
-                from_date, end_date
+                from_date, end_date, iter=True
             )
             total_nb_pts += nb_pts
             results += [

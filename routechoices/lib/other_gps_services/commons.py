@@ -68,9 +68,8 @@ class ThirdPartyTrackingSolution:
         competitors = self.get_or_create_event_competitors(event)
         for competitor in competitors:
             if competitor.device and competitor.device.location_count > 0:
-                locations = competitor.device.locations
-                from_date = locations[0][0]
-                to_date = locations[-1][0]
+                from_date = competitor.device.first_location[0]
+                to_date = competitor.device.last_location[0]
                 if not start_date or start_date > from_date:
                     start_date = from_date
                 if not end_date or end_date < to_date:

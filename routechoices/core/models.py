@@ -2724,6 +2724,12 @@ class Device(models.Model, SomewhereOnEarth):
             return []
         return gps_data_codec.decode(self.locations_encoded)
 
+    @property
+    def locations_iter(self):
+        if not self.locations_encoded:
+            return []
+        return gps_data_codec.decode_iter(self.locations_encoded)
+
     def erase_locations(self):
         self.locations_encoded = ""
         self._last_location_datetime = None
@@ -2745,7 +2751,9 @@ class Device(models.Model, SomewhereOnEarth):
             self._last_location_latitude = None
             self._last_location_longitude = None
 
-    def get_locations_between_dates(self, from_date, end_date, /, *, encode=False):
+    def get_locations_between_dates(
+        self, from_date, end_date, /, *, encode=False, iter=False
+    ):
         from_ts = round(from_date.timestamp())
         end_ts = round(end_date.timestamp())
 
@@ -2757,6 +2765,8 @@ class Device(models.Model, SomewhereOnEarth):
 
         if not encoded:
             return [], 0
+        if iter:
+            return gps_data_codec.decode_iter(encoded), nb_pts
         return gps_data_codec.decode(encoded), nb_pts
 
     def get_active_periods(self):
@@ -2798,7 +2808,7 @@ class Device(models.Model, SomewhereOnEarth):
         gpx.tracks.append(gpx_track)
 
         gpx_segment = gpxpy.gpx.GPXTrackSegment()
-        locs, _ = self.get_locations_between_dates(from_date, end_date)
+        locs, _ = self.get_locations_between_dates(from_date, end_date, iter=True)
         for location in locs:
             gpx_segment.points.append(
                 gpxpy.gpx.GPXTrackPoint(
@@ -3259,6 +3269,15 @@ class Competitor(models.Model, SomewhereOnEarth):
         return end_time
 
     @cached_property
+    def locations_iter(self):
+        if not self.device:
+            return []
+        locs, _ = self.device.get_locations_between_dates(
+            self.start_datetime, self.end_datetime, iter=True
+        )
+        return locs
+
+    @cached_property
     def locations(self):
         if not self.device:
             return []
@@ -3318,8 +3337,8 @@ class Competitor(models.Model, SomewhereOnEarth):
 
     @property
     def earth_coords(self):
-        if locs := self.locations:
-            loc = locs[0]
+        if locs := self.locations_iter:
+            loc = next(locs)
             return [loc[1], loc[2]]
         return None
 
