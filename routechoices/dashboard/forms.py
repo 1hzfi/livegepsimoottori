@@ -305,8 +305,7 @@ class ClubDomainForm(ModelForm):
         if not domain:
             return domain
 
-        if domain.endswith("."):
-            domain = domain[:-1]
+        domain = domain.removesuffix(".")
 
         if domain.endswith(settings.PARENT_HOST):
             self.add_error(
@@ -1112,6 +1111,8 @@ class RegisterForm(Form):
             competitor.device = gps_logger
         elif tracker := self.cleaned_data["device"]:
             competitor.device = tracker
+        if request.user and request.user.is_authenticated:
+            competitor.user = request.user
         competitor.save()
 
     def clean_name(self):
@@ -1241,6 +1242,10 @@ class CompetitorUploadGPSForm(Form):
             gps_logger.locations_encoded = gps_file.read()
             gps_logger.save()
             competitor.device = gps_logger
+
+        if request.user and request.user.is_authenticated:
+            competitor.user = request.user
+
         competitor.save()
 
     def clean_gpx_file(self):
