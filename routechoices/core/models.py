@@ -692,8 +692,9 @@ class Map(models.Model, SomewhereOnEarth):
     calibration_string_raw = models.CharField(
         max_length=255,
         help_text="Latitude and longitude of map corners separated by commas "
-        "in following order Top Left, Top right, Bottom Right, Bottom left. "
-        "eg: 60.519,22.078,60.518,22.115,60.491,22.112,60.492,22.073",
+        "in following order: Top Left, Top right, Bottom Right, Bottom left.<br/>"
+        "Eg: 60.519,22.078,60.518,22.115,60.491,22.112,60.492,22.073<br/>"
+        "Preferably use the calibration tool to set this value.",
         validators=[validate_calibration_string],
     )
 

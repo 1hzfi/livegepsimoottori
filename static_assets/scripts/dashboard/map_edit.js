@@ -687,8 +687,6 @@ function enableBtnToPreview() {
 		"Select at least 3 distinct locations on the raster map and match their locations on the World map. 4 points calibration is recommended if your image is perspective distorted.",
 	];
 
-	u("#id_calibration_string_raw").closest("div").addClass("d-none");
-
 	const imgSubmitBtn = u("#submit-btn");
 	const imgFileField = u("#id_image");
 	imgFileField.attr("accept", "image/*,application/pdf,.kmz");
