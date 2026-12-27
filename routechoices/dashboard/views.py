@@ -1866,7 +1866,6 @@ def event_contribute_view(request, club_slug, slug):
     registration_form = RegisterForm(event=event) if can_register else None
     if registration_form:
         registration_form.fields["device"].queryset = Device.objects.none()
-    registration_form.fields["device"].queryset = Device.objects.none()
     if registration_form and request.method == "POST" and "signup-form" in request.POST:
         registration_form = RegisterForm(request.POST, request.FILES, event=event)
         if registration_form.is_valid():
