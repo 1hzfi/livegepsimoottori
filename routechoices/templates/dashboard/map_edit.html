@@ -40,23 +40,6 @@
                 {% endif %}
             </div>
             {% endif %}
-            {% if kmz_form %}
-            <div>
-                <form id="kmz-form"
-                    action=""
-                    method="post"
-                    enctype="multipart/form-data" >
-                    {% csrf_token %}
-                    {% bootstrap_form kmz_form %}
-                <div class="text-end">
-                    <button type="submit" class="btn btn-primary dashboard-link" id="kmz-submit-btn">
-                        <i class="fa-solid fa-floppy-disk"></i> <span>Import</span>
-                    </button>
-                </div>
-                </form>
-            </div>
-            <div class="text-center my-3">–<span>OR</span>–</div>
-            {% endif %}
             <div>
                 <form id="main-form"
                     action=""

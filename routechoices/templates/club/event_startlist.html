@@ -104,9 +104,6 @@
         data-api-base-url="{% host_url 'api_doc' host 'api' %}"
         data-event-id="{{ event.aid }}"
         data-csrf-token="{{ csrf_token }}"
-        {% if event_ended %}
-        data-event-ended="1"
-        {% endif %}
 >
 </script>
 {% compress js %}
