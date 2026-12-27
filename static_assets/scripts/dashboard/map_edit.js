@@ -838,56 +838,43 @@ function enableBtnToPreview() {
 				imgSubmitBtn.addClass("disabled");
 			}
 		}
-		if (u("#id_image").val()) {
-			u("#id_image").parent().find(".valid-feedback").remove();
-			u("#id_image").parent().find(".invalid-feedback").remove();
-			if (u("#id_calibration_string_raw").val()) {
-				u("#id_image")
-					.removeClass("is-invalid")
-					.addClass("is-valid")
-					.after('<div class="valid-feedback">File ready to upload!</div>');
-				u("#submit-btn").removeClass("disabled");
-			} else {
-				u("#id_image")
-					.addClass("is-invalid")
-					.removeClass("is-valid")
-					.after(
-						'<div class="invalid-feedback">You need to calibrate the image manually</div>',
-					);
-				u("#submit-btn").addClass("disabled");
-			}
-		}
 	});
 
 	u("#id_calibration_string_raw").on("change", (e) => {
 		const val = e.target.value;
 		const found = isValidCalibString(val);
-		u("#id_image").parent().find(".valid-feedback").remove();
-		u("#id_image").parent().find(".invalid-feedback").remove();
+		const calibrationField = u("#id_calibration_string_raw");
+		calibrationField.parent().find(".valid-feedback").remove();
+		calibrationField.parent().find(".invalid-feedback").remove();
+		if (found) {
+			calibrationField
+				.removeClass("is-invalid")
+				.addClass("is-valid")
+				.after(
+					'<div class="valid-feedback">Calibration string is valid.</div>',
+				);
+		} else {
+			calibrationField
+				.addClass("is-invalid")
+				.removeClass("is-valid")
+				.after(
+					'<div class="invalid-feedback">Set a valid calibration string.</div>',
+				);
+		}
 		if (
 			found &&
 			(u("#id_image").val() || u("#main-form").hasClass("edit-form"))
 		) {
 			u("#calibration_preview button").removeClass("disabled");
 			u("#submit-btn").removeClass("disabled");
-			u("#id_image")
-				.removeClass("is-invalid")
-				.addClass("is-valid")
-				.after('<div class="valid-feedback">File ready to upload!</div>');
-			u("#submit-btn").removeClass("disabled");
 		} else {
 			u("#calibration_preview button").addClass("disabled");
-			u("#id_image")
-				.addClass("is-invalid")
-				.removeClass("is-valid")
-				.after(
-					'<div class="invalid-feedback">You need to calibrate the image manually</div>',
-				);
 			u("#submit-btn").addClass("disabled");
 		}
 	});
 
 	u("#id_image").trigger("change");
+	u("#id_calibration_string_raw").trigger("change");
 
 	u("#calibration-helper-opener").on("click", (e) => {
 		e.preventDefault();
