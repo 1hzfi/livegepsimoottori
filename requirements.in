@@ -51,5 +51,6 @@ setuptools
 sewer @ git+https://github.com/rphlo/sewer@0.8.4b
 shapely
 staticmap
+stripe>=17.2,<18
 time-machine[dateutil]
 tornado

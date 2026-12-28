@@ -1,11 +1,13 @@
 import csv
 import json
+import logging
 from copy import deepcopy
 from datetime import timedelta
 from io import StringIO
 
 import arrow
 import slugify
+import stripe
 from allauth.account.adapter import get_adapter
 from allauth.account.forms import default_token_generator
 from allauth.account.models import EmailAddress
@@ -73,9 +75,12 @@ from routechoices.lib.helpers import (
     short_random_key,
     short_random_slug,
 )
-from routechoices.lib.lemonsqueezy import get_subscriptions
+from routechoices.lib.lemonsqueezy import LEMONSQUEEZY_PREFIX
 from routechoices.lib.s3 import serve_from_s3
 from routechoices.lib.streaming_response import StreamingHttpRangeResponse
+from routechoices.lib.stripe import STRIPE_PREFIX, create_customer_portal_session
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_PAGE_SIZE = 25
 
@@ -489,12 +494,15 @@ def club_view(request):
     form.fields["admins"].queryset = User.objects.filter(id__in=club.admins.all())
 
     subscription_link = "https://app.lemonsqueezy.com/my-orders"
-    if order_id := club.order_id:
-        subscription = get_subscriptions(order_id=order_id)
-        if subscription and subscription.get("data"):
-            subscription_link = subscription["data"][0]["attributes"]["urls"][
-                "customer_portal"
-            ]
+    if club.order_id.startswith(STRIPE_PREFIX):
+        try:
+            subscription_link = create_customer_portal_session(
+                club.order_id[len(STRIPE_PREFIX) :], request.build_absolute_uri()
+            )
+        except stripe.StripeError:
+            logger.exception("Failed to create Stripe customer portal session")
+    elif club.order_id.startswith(LEMONSQUEEZY_PREFIX):
+        subscription_link = "https://app.lemonsqueezy.com/my-orders"
     return render(
         request,
         "dashboard/club_view.html",

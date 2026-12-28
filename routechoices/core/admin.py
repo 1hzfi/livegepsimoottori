@@ -369,7 +369,8 @@ class HasUpgradedFilter(admin.SimpleListFilter):
         return [
             ("false", "Not paying"),
             ("true", "Paying"),
-            ("lemonsqueezy", "Paying through Lemonsqueezy"),
+            ("stripe", "Paying through Stripe"),
+            ("lemonsqueezy", "Paying through Lemon Squeezy"),
             ("rastilippu", "Paying through Rastilippu"),
         ]
 
@@ -391,6 +392,8 @@ class HasUpgradedFilter(admin.SimpleListFilter):
                     | Q(subscription_paused_at__gt=now())
                 )
             )
+            if self.value() == "stripe":
+                qs = qs.filter(order_id__startswith="ST-")
             if self.value() == "lemonsqueezy":
                 qs = qs.filter(order_id__startswith="LS-")
             if self.value() == "rastilippu":

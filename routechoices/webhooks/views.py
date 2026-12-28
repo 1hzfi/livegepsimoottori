@@ -7,6 +7,7 @@ import re
 
 import arrow
 import slugify
+import stripe
 from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.core.exceptions import BadRequest
@@ -19,6 +20,7 @@ from routechoices.core.models import Club, Event, EventSet
 from routechoices.lib.helpers import short_random_slug
 from routechoices.lib.lemonsqueezy import LEMONSQUEEZY_PREFIX
 from routechoices.lib.rastilippu import RASTILIPPU_PREFIX, sync_courses_data
+from routechoices.lib.stripe import STRIPE_PREFIX
 
 logger = logging.getLogger(__name__)
 
@@ -248,6 +250,95 @@ def rastilippu_webhook(request):
             status=status.HTTP_200_OK if not created else status.HTTP_201_CREATED,
         )
     return HttpResponse("Valid webhook call with no action taken")
+
+
+def _activate_stripe_checkout_session(session):
+    if session.get("mode") != "subscription" or session.get("payment_status") not in {
+        "paid",
+        "no_payment_required",
+    }:
+        return
+
+    club_slug = session.get("metadata", {}).get("club")
+    subscription_id = session.get("subscription")
+    if not club_slug or not subscription_id:
+        return
+
+    club = Club.objects.filter(slug__iexact=club_slug).first()
+    if club:
+        club.upgraded = True
+        club.upgraded_date = now()
+        club.subscription_paused_at = None
+        club.order_id = f"{STRIPE_PREFIX}{subscription_id}"
+        club.save()
+
+
+def _stripe_subscription_club(subscription):
+    subscription_order_id = f"{STRIPE_PREFIX}{subscription['id']}"
+    club = Club.objects.filter(order_id=subscription_order_id).first()
+    if club:
+        return club
+    club_slug = subscription.get("metadata", {}).get("club")
+    if club_slug:
+        club = Club.objects.filter(slug__iexact=club_slug).first()
+        if club and (
+            not club.order_id or club.order_id.startswith(LEMONSQUEEZY_PREFIX)
+        ):
+            return club
+    return None
+
+
+@csrf_exempt
+def stripe_webhook(request):
+    try:
+        event = stripe.Webhook.construct_event(
+            request.body,
+            request.META.get("HTTP_STRIPE_SIGNATURE", ""),
+            settings.STRIPE_WEBHOOK_SECRET,
+        )
+    except ValueError, stripe.SignatureVerificationError:
+        return HttpResponseBadRequest("Invalid signature")
+
+    event_type = event["type"]
+    data = event["data"]["object"]
+
+    if event_type in {
+        "checkout.session.completed",
+        "checkout.session.async_payment_succeeded",
+    }:
+        _activate_stripe_checkout_session(data)
+    elif event_type in {
+        "customer.subscription.created",
+        "customer.subscription.updated",
+    }:
+        club = _stripe_subscription_club(data)
+        if club:
+            subscription_status = data.get("status")
+            if subscription_status in {"active", "trialing"}:
+                club.upgraded = True
+                club.upgraded_date = club.upgraded_date or now()
+                club.order_id = f"{STRIPE_PREFIX}{data['id']}"
+                club.subscription_paused_at = (
+                    now() if data.get("pause_collection") else None
+                )
+            elif subscription_status == "paused":
+                club.subscription_paused_at = now()
+            elif subscription_status == "unpaid":
+                club.upgraded = False
+                club.upgraded_date = None
+                club.subscription_paused_at = None
+                club.order_id = ""
+            club.save()
+    elif event_type == "customer.subscription.deleted":
+        club = _stripe_subscription_club(data)
+        if club:
+            club.upgraded = False
+            club.upgraded_date = None
+            club.subscription_paused_at = None
+            club.order_id = ""
+            club.save()
+
+    return HttpResponse("Webhook received")
 
 
 @csrf_exempt

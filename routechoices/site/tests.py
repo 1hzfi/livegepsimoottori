@@ -1,14 +1,67 @@
 import datetime as dt
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import arrow
 from allauth.account.models import EmailAddress
 from django.core import mail
+from django.test import RequestFactory, SimpleTestCase, override_settings
 from rest_framework import status
 
 from routechoices.api.tests import EssentialApiBase
 from routechoices.core.models import Club, Event, EventSet
+from routechoices.site.views import pay_view
 from routechoices.testing import APIClient
+
+
+@override_settings(
+    STRIPE_SECRET_KEY="sk_test",
+    STRIPE_MONTHLY_PRICE_ID="price_monthly",
+    STRIPE_YEARLY_PRICE_ID="price_yearly",
+)
+class StripeCheckoutTests(SimpleTestCase):
+    def setUp(self):
+        self.request_factory = RequestFactory()
+
+    def test_monthly_checkout_uses_stripe_price_and_managed_payments(self):
+        self.assert_checkout_params(
+            form_data={"club": "kiilat"},
+            expected_price="price_monthly",
+        )
+
+    def test_yearly_checkout_uses_stripe_price(self):
+        self.assert_checkout_params(
+            form_data={"club": "kiilat", "per-year": "on"},
+            expected_price="price_yearly",
+        )
+
+    def assert_checkout_params(self, form_data, expected_price):
+        with (
+            patch("routechoices.site.views.stripe.StripeClient") as stripe_client,
+            patch("routechoices.site.views.reverse", return_value="/pricing/"),
+        ):
+            stripe_client.return_value.v1.checkout.sessions.create.return_value.url = (
+                "https://checkout.stripe.com/session"
+            )
+            request = self.request_factory.post(
+                "/pay", form_data, HTTP_HOST="www.rtchs.localhost"
+            )
+            response = pay_view(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "https://checkout.stripe.com/session")
+        params = (
+            stripe_client.return_value.v1.checkout.sessions.create.call_args.kwargs[
+                "params"
+            ]
+        )
+        self.assertEqual(params["mode"], "subscription")
+        self.assertEqual(
+            params["line_items"], [{"price": expected_price, "quantity": 1}]
+        )
+        self.assertTrue(params["managed_payments"]["enabled"])
+        self.assertEqual(params["metadata"], {"club": "kiilat"})
+        self.assertEqual(params["subscription_data"]["metadata"], {"club": "kiilat"})
 
 
 class SiteViewsTestCase(EssentialApiBase):

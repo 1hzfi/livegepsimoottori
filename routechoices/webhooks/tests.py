@@ -8,6 +8,7 @@ import arrow
 from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.test import override_settings
 from django.test.client import MULTIPART_CONTENT
 from django.utils.timezone import now
 from rest_framework import status
@@ -178,6 +179,98 @@ class LSWebHookTestCase(EssentialApiBase):
         self.club.refresh_from_db()
         self.assertFalse(self.club.subscription_paused)
         self.assertTrue(self.club.can_modify_events)
+
+
+@override_settings(STRIPE_WEBHOOK_SECRET="whsec_test")
+class StripeWebhookTestCase(EssentialApiBase):
+    def setUp(self):
+        super().setUp()
+        self.club = Club.objects.create(name="Kemiön Kiilat", slug="kiilat")
+        self.webhook_client = APIClient(HTTP_HOST="api.rtchs.localhost")
+        self.webhook_url = self.reverse_and_check(
+            "webhooks:stripe_webhook", "/webhooks/stripe"
+        )
+
+    def post_event(self, event):
+        payload = json.dumps(event).encode()
+        timestamp = str(int(now().timestamp()))
+        signed_payload = f"{timestamp}.".encode() + payload
+        signature = hmac.new(
+            b"whsec_test", signed_payload, digestmod=hashlib.sha256
+        ).hexdigest()
+        return self.webhook_client.post(
+            self.webhook_url,
+            payload,
+            content_type="application/json",
+            HTTP_STRIPE_SIGNATURE=f"t={timestamp},v1={signature}",
+        )
+
+    def test_invalid_signature(self):
+        response = self.webhook_client.post(
+            self.webhook_url,
+            b"{}",
+            content_type="application/json",
+            HTTP_STRIPE_SIGNATURE="t=1,v1=invalid",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_checkout_completed_upgrades_club(self):
+        response = self.post_event(
+            {
+                "id": "evt_checkout",
+                "type": "checkout.session.completed",
+                "data": {
+                    "object": {
+                        "mode": "subscription",
+                        "payment_status": "paid",
+                        "subscription": "sub_123",
+                        "metadata": {"club": "kiilat"},
+                    }
+                },
+            }
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.club.refresh_from_db()
+        self.assertTrue(self.club.upgraded)
+        self.assertEqual(self.club.order_id, "ST-sub_123")
+
+    def test_subscription_deleted_downgrades_club(self):
+        self.club.upgraded = True
+        self.club.order_id = "ST-sub_123"
+        self.club.save()
+        response = self.post_event(
+            {
+                "id": "evt_subscription_deleted",
+                "type": "customer.subscription.deleted",
+                "data": {"object": {"id": "sub_123", "status": "canceled"}},
+            }
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.club.refresh_from_db()
+        self.assertFalse(self.club.upgraded)
+        self.assertEqual(self.club.order_id, "")
+
+    def test_old_subscription_event_does_not_downgrade_current_subscription(self):
+        self.club.upgraded = True
+        self.club.order_id = "ST-sub_current"
+        self.club.save()
+        response = self.post_event(
+            {
+                "id": "evt_old_subscription_deleted",
+                "type": "customer.subscription.deleted",
+                "data": {
+                    "object": {
+                        "id": "sub_old",
+                        "status": "canceled",
+                        "metadata": {"club": "kiilat"},
+                    }
+                },
+            }
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.club.refresh_from_db()
+        self.assertTrue(self.club.upgraded)
+        self.assertEqual(self.club.order_id, "ST-sub_current")
 
 
 class RLWebHookTestCase(EssentialApiBase):

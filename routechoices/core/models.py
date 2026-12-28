@@ -449,7 +449,7 @@ class Club(models.Model):
             return "Partner Plan"
         if self.order_id.startswith("RL-"):
             return "Rastilippu Plan"
-        if self.order_id.startswith("LS-"):
+        if self.order_id.startswith(("LS-", "ST-")):
             if self.subscription_paused:
                 return "Paid Plan - Paused"
             return "Paid Plan"

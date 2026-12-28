@@ -1,8 +1,7 @@
-import arrow
+import stripe
 from allauth.account.forms import LoginForm
 from allauth.account.models import EmailAddress
 from allauth.account.views import LoginView, PasswordResetView, SignupView
-from curl_cffi import requests
 from django.conf import settings
 from django.contrib import auth, messages
 from django.contrib.sites.shortcuts import get_current_site
@@ -87,51 +86,30 @@ def pay_view(request):
     if request.method != "POST":
         return redirect(reverse("site:pricing_view", host="www"))
     yearly_payment = request.POST.get("per-year", False) == "on"
-    variants = settings.LEMONSQUEEZY_PRODUCTS_VARIANTS
-    variant_id = variants[1] if yearly_payment else variants[0]
-    body = {
-        "data": {
-            "type": "checkouts",
-            "attributes": {
-                "product_options": {
-                    "enabled_variants": [variant_id],
-                },
-                "checkout_options": {
-                    "embed": True,
-                    "desc": False,
-                    "discount": True,
-                },
-                "preview": False,
-                "expires_at": arrow.utcnow().shift(hours=1).isoformat(),
-            },
-            "relationships": {
-                "store": {
-                    "data": {"type": "stores", "id": settings.LEMONSQUEEZY_STORE_ID}
-                },
-                "variant": {
-                    "data": {
-                        "type": "variants",
-                        "id": variant_id,
-                    }
-                },
-            },
-        }
-    }
-    if club_slug := request.POST.get("club"):
-        body["data"]["attributes"]["checkout_data"] = {"custom": {"club": club_slug}}
-    r = requests.post(
-        "https://api.lemonsqueezy.com/v1/checkouts",
-        headers={
-            "Accept": "application/vnd.api+json",
-            "Content-Type": "application/vnd.api+json",
-            "Authorization": f"Bearer {settings.LEMONSQUEEZY_API_KEY}",
-        },
-        json=body,
+    price_id = (
+        settings.STRIPE_YEARLY_PRICE_ID
+        if yearly_payment
+        else settings.STRIPE_MONTHLY_PRICE_ID
     )
-    if r.status_code // 100 == 2:
-        data = r.json()
-        return redirect(data["data"]["attributes"]["url"])
-    messages.error(request, "Something went wrong!")
+    club_slug = request.POST.get("club")
+    metadata = {"club": club_slug} if club_slug else {}
+    domain_url = request.build_absolute_uri(reverse("site:pricing_view", host="www"))
+    try:
+        client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
+        session = client.v1.checkout.sessions.create(
+            params={
+                "mode": "subscription",
+                "line_items": [{"price": price_id, "quantity": 1}],
+                "metadata": metadata,
+                "subscription_data": {"metadata": metadata},
+                "managed_payments": {"enabled": True},
+                "success_url": f"{domain_url}?checkout=success",
+                "cancel_url": f"{domain_url}?checkout=cancelled",
+            }
+        )
+        return redirect(session.url)
+    except stripe.StripeError:
+        messages.error(request, "Something went wrong!")
     return redirect("/")
 
 

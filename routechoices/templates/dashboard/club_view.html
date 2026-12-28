@@ -46,7 +46,7 @@
             Your subscription is currently paused.
             <a href="{{ subscription_link }}" style="color:var(--bs-info)" target="_blank" rel="nofollow noopener" class="fw-bold">Resume your subscription</a> to re-enable all features.
         </p>
-    {% elif club.upgraded and club.order_id|slice:":3" == "LS-" %}
+    {% elif club.upgraded and club.order_id|slice:":3" == "LS-" or club.upgraded and club.order_id|slice:":3" == "ST-" %}
         <p class="p-1 text-center"
         style="color: #000;
             background: linear-gradient(120deg, #98d6a6 0%, #98cdd6 100%)">
