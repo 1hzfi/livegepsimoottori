@@ -147,6 +147,12 @@ context("Dashboard actions", () => {
 		cy.contains("Upgrade to our paid plan!").click();
 		cy.location("pathname").should("eq", "/clubs/kimito-sk/upgrade");
 		cy.contains("Upgrade my subscription").click();
+		cy.origin("https://checkout.stripe.com", () => {
+			cy.on("uncaught:exception", (err) => {
+				// Returning false prevents Cypress from failing the test [0.1.4]
+				return false;
+			});
+		});
 		cy.contains("Proceed to payment").click({ timeout: 30_000 });
 		cy.origin("https://checkout.stripe.com", () => {
 			cy.contains("Sandbox", { timeout: 30_000 });
