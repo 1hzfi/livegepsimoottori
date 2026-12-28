@@ -1,4 +1,4 @@
-version: 2.1
+TESversion: 2.1
 orbs:
   browser-tools: circleci/browser-tools@1.4.0
   codecov: codecov/codecov@3.2.5
@@ -20,6 +20,7 @@ commands:
           name: Setup environment
           command: |
             mv ./.env.dev ./.env
+            echo "STRIPE_SECRET_KEY=\"$STRIPE_SECRET\"" >> ./.env
             echo "COMPRESS_OFFLINE = False" > ./routechoices/settings_overrides.py
             echo "SECURE_SSL_REDIRECT = False" >> ./routechoices/settings_overrides.py
             echo "DEBUG = False" >> ./routechoices/settings_overrides.py
@@ -96,8 +97,8 @@ jobs:
             sleep 5
             ./dc exec django coverage xml
       - codecov/upload:
-         file: coverage.xml
-         flags: e2e
+          file: coverage.xml
+          flags: e2e
       - store_artifacts:
           path: cypress/videos
       - store_artifacts:
