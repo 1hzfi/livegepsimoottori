@@ -5,6 +5,7 @@ import { execSync } from "child_process";
 module.exports = defineConfig({
 	chromeWebSecurity: true,
 	e2e: {
+		experimentalModifyObstructiveThirdPartyCode: true,
 		// We've imported your old cypress plugins here.
 		// You may want to clean this up later by importing these.
 		setupNodeEvents(on, config) {
