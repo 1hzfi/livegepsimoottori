@@ -148,7 +148,7 @@ context("Dashboard actions", () => {
 		cy.location("pathname").should("eq", "/clubs/kimito-sk/upgrade");
 		cy.contains("Upgrade my subscription").click();
 		cy.contains("Proceed to payment").click({ timeout: 30_000 });
-		cy.origin("https://checkout.stripe.com", () => {
+		cy.origin("https://checkout.stripe.com", { timeout: 30_000 }, () => {
 			cy.contains("Sandbox", { timeout: 30_000 });
 		});
 	});
