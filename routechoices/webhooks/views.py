@@ -300,7 +300,7 @@ def stripe_webhook(request):
         return HttpResponseBadRequest("Invalid signature")
 
     event_type = event["type"]
-    data = event["data"]["object"]
+    data = event["data"]["object"].to_dict()
 
     if event_type in {
         "checkout.session.completed",
