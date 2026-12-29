@@ -190,7 +190,7 @@ L.Control.EventState = L.Control.extend({
 		<div style="line-height:0.7em">
 			<i style="font-size:.8em" class="fa-solid fa-circle blink mx-1"></i>
 		</div>
-		<div>${banana.i18n("live-mode")}</div>
+		<div class="live-mode-text">${banana.i18n("live-mode")}</div>
 	</div>
 </div>
 <div class="m-0 py-0 px-2" style="font-size:0.7rem;color: #09F;text-shadow: -1px -1px 0 #fff,-1px 0px 0 #fff,-1px 1px 0 #fff,0px -1px 0 #fff,0px 0px 0 #fff,0px 1px 0 #fff,1px -1px 0 #fff,1px 0px 0 #fff,1px 1px 0 #fff">
@@ -214,7 +214,7 @@ L.Control.EventState = L.Control.extend({
 		this.isLive = false;
 		this._div.innerHTML = `
 <div class="m-0 py-0 px-2">
-	<span class="px-1 rounded" style="background-color: #666;color: white">
+	<span class="px-1 rounded replay-mode-text" style="background-color: #666;color: white" id="">
 		${banana.i18n("replay-mode")}
 	</span>
 </div>

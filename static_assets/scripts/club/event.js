@@ -1,3 +1,31 @@
+function updateLocalizedPageText() {
+	u("#export-text").text(banana.i18n("export"));
+	u("#no-data-text").text(banana.i18n("no-data-text"));
+	u(".text-waiting-gps-data-content").text(banana.i18n("wait-for-data-text"));
+	u(".text-no-gps-data-content").text(banana.i18n("no-data-text"));
+	u(".upload-link-verbose").text(banana.i18n("upload-your-route"));
+	u("#event-start-list-link").text(banana.i18n("start-list"));
+	u("#loading-text").text(banana.i18n("loading-text"));
+	u("#synced-starts-text").text(banana.i18n("sync-start"));
+	u("#club-events-link-text").text(
+		banana.i18n("club-events-link-text", window.local.clubName),
+	);
+	u(".cancel-text").text(banana.i18n("cancel"));
+	u(".save-text").text(banana.i18n("save"));
+	u(".replay-mode-text").text(banana.i18n("replay-mode"));
+	u(".live-mode-text").text(banana.i18n("live-mode"));
+	u("#replay_button").text(banana.i18n("switch-replay-mode"));
+	const liveButton = u("#live_button");
+	if (liveButton.nodes.length) {
+		const liveModeMessage = liveButton.hasClass("disabled")
+			? "archived-event"
+			: liveButton.parent().hasClass("d-none")
+				? "live-mode"
+				: "return-live-mode";
+		liveButton.text(banana.i18n(liveModeMessage));
+	}
+}
+
 function RCEvent(infoURL, clockURL, locale) {
 	let bgLayer = null;
 	const clock = ServerClock({ url: clockURL, burstSize: 1 });
@@ -2730,9 +2758,23 @@ function RCEvent(infoURL, clockURL, locale) {
 			const langSelector = u("<select/>")
 				.addClass("form-select")
 				.attr({ ariaLabel: "Language" })
-				.on("change", (e) => {
-					window.localStorage.setItem("lang", e.target.value);
-					window.location.search = `lang=${e.target.value}`;
+				.on("change", async (e) => {
+					const nextLocale = e.target.value;
+					window.localStorage.setItem("lang", nextLocale);
+					const url = new URL(window.location.href);
+					url.searchParams.set("lang", nextLocale);
+					window.history.replaceState(null, "", url);
+					await updateText(nextLocale);
+					document.documentElement.setAttribute("lang", nextLocale);
+					dayjs.locale(nextLocale);
+					locale = nextLocale;
+					updateLocalizedPageText();
+					if (optionDisplayed) {
+						optionDisplayed = false;
+						displayOptions({ preventDefault() {} });
+					} else {
+						displayCompetitorList(true);
+					}
 				});
 
 			for (const lang of Object.keys(supportedLanguages)) {
@@ -3576,20 +3618,7 @@ function RCEvent(infoURL, clockURL, locale) {
 			e.preventDefault();
 		});
 	updateText(locale).then(() => {
-		u("#export-text").text(banana.i18n("export"));
-		u("#no-data-text").text(banana.i18n("no-data-text"));
-		u(".text-waiting-gps-data-content").text(banana.i18n("wait-for-data-text"));
-		u(".text-no-gps-data-content").text(banana.i18n("no-data-text"));
-		u(".upload-link-verbose").text(banana.i18n("upload-your-route"));
-
-		u("#event-start-list-link").text(banana.i18n("start-list"));
-		u("#loading-text").text(banana.i18n("loading-text"));
-		u("#synced-starts-text").text(banana.i18n("sync-start"));
-		u("#club-events-link-text").text(
-			banana.i18n("club-events-link-text", window.local.clubName),
-		);
-		u(".cancel-text").text(banana.i18n("cancel"));
-		u(".save-text").text(banana.i18n("save"));
+		updateLocalizedPageText();
 
 		document.querySelector(".navbar").addEventListener("touchmove", (e) => {
 			e.preventDefault();
