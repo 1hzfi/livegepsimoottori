@@ -996,7 +996,7 @@ class UploadKmzForm(Form):
                     image_data = resvg_py.svg_to_bytes(
                         svg_string=file_data.decode(),
                         background=None,
-                        zoom=4,
+                        zoom=1,
                         width=None,
                         height=None,
                         dpi=300,
