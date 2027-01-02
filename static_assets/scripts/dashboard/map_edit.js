@@ -691,6 +691,15 @@ function enableBtnToPreview() {
 	const imgFileField = u("#id_image");
 	imgFileField.attr("accept", "image/*,application/pdf,.kmz");
 	imgFileField.on("change", async function () {
+		const calibrationField = u("#id_calibration_string_raw").parent();
+		if (
+			this.files.length > 0 &&
+			this.files[0].name.toLowerCase().endsWith(".kmz")
+		) {
+			calibrationField.addClass("d-none");
+		} else {
+			calibrationField.removeClass("d-none");
+		}
 		u("#id_name").parent().removeClass("d-none");
 		u("#calibration-helper-opener").closest("p").removeClass("d-none");
 		if (
