@@ -176,12 +176,13 @@ def rastilippu_webhook(request):
                     iteration += 1
 
         bundle, created = EventSet.objects.get_or_create(
-            external_id=external_id,
+            external_metadata__uuid=event_uuid,
             defaults={
                 "club": club,
                 "name": name,
                 "slug": f"{slugify.slugify(name)[:43]}-{short_random_slug()}",
                 "create_page": True,
+                "external_id": external_id,
                 "external_metadata": {
                     "start_date": start_date.isoformat(),
                     "end_date": end_date.isoformat(),
@@ -193,6 +194,10 @@ def rastilippu_webhook(request):
         bundle.dirty = False
         if name != bundle.name:
             bundle.name = name
+            bundle.dirty = True
+
+        if bundle.external_id != external_id:
+            bundle.external_id = external_id
             bundle.dirty = True
 
         if bundle.external_metadata and (

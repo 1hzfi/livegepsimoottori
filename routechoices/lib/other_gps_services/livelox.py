@@ -47,7 +47,7 @@ class Livelox(ThirdPartyTrackingSolutionWithProxy):
         "content-type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
     }
-    hashstr = ""
+    hashstr = "-"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
